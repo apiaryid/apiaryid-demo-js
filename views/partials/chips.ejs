@@ -1,0 +1,7 @@
+<div class="chips">
+<% if (values && values.length) { %>
+  <% for (const v of values) { %><span class="chip"><%= v %></span><% } %>
+<% } else { %>
+  <span class="chip none">none</span>
+<% } %>
+</div>

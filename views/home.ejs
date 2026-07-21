@@ -1,0 +1,142 @@
+<%- include('partials/head', { me }) %>
+
+<%
+  const expires = me.accessTokenExpiresAt
+    ? new Date(me.accessTokenExpiresAt).toLocaleTimeString()
+    : 'unknown'
+  const kinds = ['role', 'permission', 'subscription', 'flag']
+%>
+
+<!-- Concept 1 — the ID token / userinfo claims become the session. -->
+<div class="card">
+  <div class="spread">
+    <h2>Your entitlements</h2>
+    <span class="muted mono" style="font-size:12.5px"><%= me.email || me.sub %></span>
+  </div>
+  <p class="hint">
+    apiaryID puts the same four entitlement claims on the <strong>ID token</strong> and the
+    <strong><code>/userinfo</code></strong> response &mdash; and deliberately <em>not</em> on the
+    access token. This app builds the session from the ID token at sign-in (no extra call); the right
+    column re-reads the same claims live from <code>/userinfo</code>. Either is a valid source. The
+    values are whatever your apiaryID setup defines, so this reads them generically.
+  </p>
+  <div class="cols">
+    <div class="col">
+      <h3>From the ID token &rarr; session</h3>
+      <p class="sub">read once at sign-in / last refresh</p>
+      <%- include('partials/entitlements', { e: me.entitlements }) %>
+    </div>
+    <div class="col">
+      <h3>Live from <code>/userinfo</code></h3>
+      <p class="sub">fetched just now with the access token</p>
+      <% if (userinfo.ok) { %>
+        <%- include('partials/entitlements', { e: userinfo.entitlements }) %>
+      <% } else { %>
+        <span class="muted" style="font-size:12.5px">userinfo unavailable &mdash; <%= userinfo.error %></span>
+      <% } %>
+    </div>
+  </div>
+  <details>
+    <summary>Decoded ID token claims</summary>
+    <pre><%= JSON.stringify(me.claims, null, 2) %></pre>
+  </details>
+  <% if (userinfo.ok) { %>
+    <details>
+      <summary>Raw <code>/userinfo</code> response</summary>
+      <pre><%= JSON.stringify(userinfo.raw, null, 2) %></pre>
+    </details>
+  <% } %>
+</div>
+
+<!-- Gating — the server decides, on the same claims. -->
+<div class="card">
+  <h2>Gating &amp; feature flags</h2>
+  <p class="hint">
+    <strong>The server is the gate.</strong> Pick a kind and a value; the server checks your session
+    &mdash; test one you hold (granted) or one you don't (denied). This is the same
+    <code>requireEntitlement(kind, value)</code> a real route mounts; role/permission gating and
+    feature flags are all this one call, nothing tied to a specific name.
+  </p>
+  <form class="row" method="get" action="/">
+    <select name="gate_kind">
+      <% for (const k of kinds) { %>
+        <option value="<%= k %>" <%= gate && gate.kind === k ? 'selected' : '' %>><%= k %></option>
+      <% } %>
+    </select>
+    <input name="gate_value" placeholder="value to check, e.g. articles:read" value="<%= gate ? gate.value : '' %>" />
+    <button>Check access</button>
+  </form>
+  <% if (gate && gate.error === 'unknown_kind') { %>
+    <div class="result no"><span class="status">error</span> unknown kind &ldquo;<%= gate.kind %>&rdquo;</div>
+  <% } else if (gate && gate.error === 'missing_value') { %>
+    <div class="result no"><span class="status">error</span> enter a value to check</div>
+  <% } else if (gate) { %>
+    <div class="result <%= gate.granted ? 'ok' : 'no' %>">
+      <span class="status"><%= gate.granted ? 'granted' : 'denied' %></span>
+      <%= gate.kind %>:<%= gate.value %> &mdash; you hold [<%= gate.held.join(', ') %>]
+    </div>
+  <% } %>
+  <p class="hint" style="margin:14px 0 0">
+    <code>GET /report</code> is a <strong>real</strong> gated route, behind
+    <code>requireEntitlement('permission', 'reports:read')</code>: <a href="/report">open it</a>
+    &mdash; you'll get the page or a 403 depending on your claims.
+  </p>
+</div>
+
+<!-- Concepts 2 &amp; 3 — keeping the claims current. -->
+<div class="card">
+  <h2>Keeping your claims current</h2>
+  <p class="hint">
+    The session never holds stale entitlements. Three flows re-read your claims &mdash; the first
+    silently from the server, the other two by round-tripping through apiaryID's hosted areas and
+    landing back via <code>initiate_login_uri</code>. None spends an access token; they exist to
+    refresh <em>claims</em>.
+  </p>
+
+  <div class="group">
+    <div class="label">1 &middot; periodic refresh &mdash; claims only</div>
+    <p class="hint" style="margin:0 0 10px">
+      The server re-reads your claims from a fresh ID token (a <code>refresh_token</code> grant)
+      whenever the current one ages out, with no user interaction. Force one now to watch it happen.
+    </p>
+    <div class="row">
+      <span class="muted">Access token expires <%= expires %></span>
+      <form class="inline" method="post" action="/claims/refresh"><button>Force refresh now</button></form>
+    </div>
+    <% if (refresh) { %>
+      <div class="result ok">
+        <span class="status">refreshed</span>
+        <% for (const k of kinds) { %><%
+          const field = k === 'role' ? 'roles' : k === 'permission' ? 'permissions' : k === 'subscription' ? 'subscriptions' : 'flags'
+        %><%= k %>: [<%= refresh.before[field].join(', ') %>] &rarr; [<%= refresh.after[field].join(', ') %>]<%= k === 'flag' ? '' : '  ·  ' %><% } %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="group">
+    <div class="label">2 &middot; account management</div>
+    <p class="hint" style="margin:0 0 10px">
+      Update your profile in apiaryID's account area and return; your claims refresh on the way back in.
+    </p>
+    <% if (management.account) { %>
+      <a class="button" href="<%= management.account %>"><button>Manage account &amp; return</button></a>
+    <% } else { %>
+      <span class="muted" style="font-size:12.5px">Not advertised in apiaryID's discovery document.</span>
+    <% } %>
+  </div>
+
+  <div class="group">
+    <div class="label">3 &middot; subscription management</div>
+    <p class="hint" style="margin:0 0 10px">
+      Change your plan in apiaryID's subscription area and return; a new subscription shows up in your
+      <code>subscription</code> claim immediately.
+    </p>
+    <% if (management.subscription) { %>
+      <a class="button" href="<%= management.subscription %>"><button>Manage subscriptions &amp; return</button></a>
+    <% } else { %>
+      <span class="muted" style="font-size:12.5px">Not advertised in apiaryID's discovery document.</span>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

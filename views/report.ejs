@@ -1,0 +1,13 @@
+<%- include('partials/head', { me }) %>
+
+<div class="card">
+  <h1>Reports</h1>
+  <p class="hint">
+    You're seeing this because your session holds <code>permission: reports:read</code>. The gate ran
+    on the server (<code>requireEntitlement</code>) before this handler &mdash; a user without it gets
+    a 403 here, not a hidden link. This is what "gate on the claims" actually looks like.
+  </p>
+  <p><a href="/">&larr; Back</a></p>
+</div>
+
+<%- include('partials/foot') %>

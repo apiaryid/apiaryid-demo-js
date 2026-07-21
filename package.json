@@ -1,0 +1,30 @@
+{
+  "name": "apiaryid-demo-js",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A server-rendered apiaryID integration demo (Node/Express): OIDC login, turning the ID token / userinfo role/permission/subscription/flag claims into an app session, gating on them generically, and keeping them current three ways.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --experimental-strip-types --watch server/index.ts",
+    "local": "cross-env NODE_TLS_REJECT_UNAUTHORIZED=0 node --experimental-strip-types --watch server/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "openid-client": "^6.8.4"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/express-session": "^1.19.0",
+    "@types/node": "^24.10.1",
+    "cross-env": "^7.0.3",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,13 @@
+<%- include('partials/head', { me }) %>
+
+<div class="banner">
+  <strong>403 &mdash; you don't hold what this route needs.</strong>
+  <p class="muted" style="margin:6px 0 0">
+    Needed <code><%= needed.kind %>:<%= needed.value %></code>. You hold [<%= held.join(', ') %>] of
+    that kind. This is the server's decision &mdash; the same <code>requireEntitlement</code> a real
+    route mounts, reached by navigating straight here.
+  </p>
+</div>
+<p><a href="/">&larr; Back</a></p>
+
+<%- include('partials/foot') %>

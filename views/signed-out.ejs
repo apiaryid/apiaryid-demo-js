@@ -1,0 +1,28 @@
+<%- include('partials/head', { me: null }) %>
+
+<% if (error === 'access_denied') { %>
+  <div class="banner">
+    <strong>You don't have access to this app.</strong>
+    <p class="muted" style="margin:6px 0 0">
+      apiaryID signed you in, then declined to issue a token: your account holds no role here.
+      Apps handle this themselves &mdash; it's an answer, not an error.
+    </p>
+  </div>
+<% } else if (error === 'session_expired') { %>
+  <div class="banner"><strong>Your session expired.</strong> <span class="muted">Sign in again.</span></div>
+<% } else if (error) { %>
+  <div class="banner"><strong>Sign-in failed.</strong> <span class="muted">Check the server console.</span></div>
+<% } %>
+
+<div class="card">
+  <h1>A server-side apiaryID integration</h1>
+  <p class="hint">
+    A Node/Express app runs the authorization-code + PKCE exchange, keeps the tokens server-side, and
+    renders every page itself &mdash; no SPA, no token in the browser. Sign in to see the entitlement
+    claims apiaryID issued you (from the ID token and <code>/userinfo</code>) and the three ways this
+    app keeps them current.
+  </p>
+  <a class="button" href="/auth/login"><button class="primary">Sign in with apiaryID</button></a>
+</div>
+
+<%- include('partials/foot') %>

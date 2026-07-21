@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>apiaryID demo</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="/">apiary<span class="brand-id">ID</span> <span class="muted">demo</span></a>
+        <div class="row">
+          <% if (me) { %>
+            <span class="muted mono" style="font-size:13px"><%= me.name || me.email || me.sub %></span>
+            <a class="button" href="/auth/logout"><button class="ghost">Sign out</button></a>
+          <% } else { %>
+            <a class="button" href="/auth/login"><button class="primary">Sign in with apiaryID</button></a>
+          <% } %>
+        </div>
+      </header>
