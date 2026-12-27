@@ -14,9 +14,8 @@
     <span class="muted mono" style="font-size:12.5px"><%= me.email || me.sub %></span>
   </div>
   <p class="hint">
-    apiaryID puts the same four entitlement claims on the <strong>ID token</strong> and the
-    <strong><code>/userinfo</code></strong> response &mdash; and deliberately <em>not</em> on the
-    access token. This app builds the session from the ID token at sign-in (no extra call); the right
+    apiaryID puts the same four entitlement claims on the <strong>ID token</strong>, the access token
+    and the <strong><code>/userinfo</code></strong> response. This app builds the session from the ID token at sign-in (no extra call); the right
     column re-reads the same claims live from <code>/userinfo</code>. Either is a valid source. The
     values are whatever your apiaryID setup defines, so this reads them generically.
   </p>

@@ -47,10 +47,8 @@ function readGrant(response: client.TokenEndpointResponse & client.TokenEndpoint
     expiresAt: Date.now() + (response.expiresIn() ?? 0) * 1000,
   }
 
-  // Entitlements come from the ID token — apiaryID projects `role` / `permission` / `subscription`
-  // / `flag` onto the ID token and `/userinfo`, and deliberately NOT onto the access token (that one
-  // is a bearer credential for calling the OP's own endpoints, not a carrier of your app's
-  // authorization). The refresh grant returns a fresh ID token too, so this same path runs on every
+  // Entitlements come from the ID token. apiaryID also puts `role` / `permission` / `subscription`
+  // / `flag` on the access token, for an API to gate on, and on `/userinfo`. The refresh grant returns a fresh ID token too, so this same path runs on every
   // refresh and picks up entitlement changes with no user interaction.
   const claims = response.claims()
   const user = claims
