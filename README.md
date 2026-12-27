@@ -77,8 +77,8 @@ is the point.
 
 ## The claims
 
-apiaryID projects four entitlement claims onto the **ID token** and the **`/userinfo`** response —
-and deliberately **not** onto the access token:
+apiaryID projects four entitlement claims onto the **ID token**, the **access token** and the
+**`/userinfo`** response:
 
 | Claim          | Format                    | Example         |
 | -------------- | ------------------------- | --------------- |
@@ -87,15 +87,18 @@ and deliberately **not** onto the access token:
 | `subscription` | bare plan value           | `pro`           |
 | `flag`         | bare value                | `beta`          |
 
-The access token carries none of them on purpose — it's a bearer credential for calling apiaryID's own
-endpoints (like `/userinfo`), not a carrier of your app's authorization. So there are exactly two
-places to read entitlements from: the **ID token** you already hold after login, or a **`/userinfo`**
-call with the access token. This demo builds the session from the ID token (no extra call) and shows
-the userinfo equivalent alongside it.
+An app with organizations turned on gets two more when the user signs in as one: `org`, the
+organization's id as a single string, and `org_subscription`, an array of the plans it holds. This demo
+doesn't read them.
+
+The access token's copy is for an API of yours: it validates the token and gates on the same claims.
+The app that signed the user in reads the **ID token** it already holds after login, or calls
+**`/userinfo`** with the access token. This demo has no API, so it builds the session from the ID token
+(no extra call) and shows the userinfo equivalent alongside it.
 
 ### Claims are an array, or absent
 
-These are emitted as JSON arrays — one value or many, always an array:
+These four are emitted as JSON arrays — one value or many, always an array:
 
 ```jsonc
 { "role": ["viewer"] }                // user holds one role
